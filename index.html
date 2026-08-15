@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 8 English 3 Provincial Selection Examination</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Times New Roman', Times, Georgia, serif;
+            background-color: #f7f5f0;
+            color: #1a1a1a;
+        }
+        .serif-font {
+            font-family: 'Times New Roman', Times, Georgia, serif;
+        }
+        .academic-border {
+            border: 1px solid #1a2b4c;
+        }
+        .academic-double-border {
+            border: 4px double #1a2b4c;
+        }
+        .navy-header {
+            background-color: #1a2b4c;
+            color: #ffffff;
+        }
+        .gold-accent {
+            color: #c59b27;
+        }
+        .gold-bg {
+            background-color: #c59b27;
+        }
+        .gold-border {
+            border-color: #c59b27;
+        }
+        .custom-radio input[type="radio"]:checked + label {
+            background-color: #e2e8f0;
+            border-color: #1a2b4c;
+            font-weight: bold;
+        }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1a2b4c;
+            border-radius: 4px;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-24">
+
+    <!-- TOP STICKY HEADER & NAV -->
+    <header class="sticky top-0 z-50 navy-header shadow-md border-b-2 border-yellow-600">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <svg class="w-10 h-10 text-yellow-500 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L1 7l11 5 9-4.09V17h2V7L12 2zm0 8.7L4.21 7 12 3.47 19.79 7 12 10.7zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
+                </svg>
+                <div>
+                    <h1 class="text-lg md:text-xl font-bold tracking-wide uppercase">Provincial English Selection Examination</h1>
+                    <p class="text-xs text-yellow-400 font-sans tracking-wider">Course: English 3 (E22101) | Grade 8 Bilingual Program</p>
+                </div>
+            </div>
+
+            <!-- Timer & Quick Submit Controls -->
+            <div class="flex items-center space-x-4 mt-2 sm:mt-0">
+                <div class="bg-blue-950 px-4 py-1.5 rounded-lg border border-yellow-500/50 flex items-center space-x-2">
+                    <i class="fa-regular fa-clock text-yellow-400"></i>
+                    <span class="text-xs uppercase tracking-widest text-gray-300 font-sans">Time Left:</span>
+                    <span id="timer-display" class="font-mono text-xl font-bold text-yellow-400">40:00</span>
+                </div>
+                
+                <button onclick="submitExam()" class="bg-yellow-600 hover:bg-yellow-500 text-slate-950 font-bold px-4 py-2 rounded shadow transition text-sm flex items-center space-x-2 border border-yellow-400">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Submit Exam</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Live Progress Bar -->
+        <div class="w-full bg-slate-800 h-2">
+            <div id="progress-bar" class="bg-yellow-500 h-2 w-0 transition-all duration-300"></div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+        <!-- EXAM FORMAL HEADER & STUDENT INFO CARD -->
+        <div class="bg-white rounded-xl shadow-lg p-6 md:p-8 academic-double-border relative overflow-hidden">
+            <div class="text-center space-y-2 border-b-2 border-slate-900 pb-6">
+                <div class="flex justify-center items-center space-x-4">
+                    <div class="w-16 h-16 border-2 border-slate-900 rounded-full flex items-center justify-center p-1">
+                        <div class="w-full h-full border border-slate-800 rounded-full flex items-center justify-center bg-slate-50">
+                            <i class="fa-solid fa-award text-3xl text-slate-800"></i>
+                        </div>
+                    </div>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-bold uppercase text-slate-900 tracking-wide">PROVINCIAL SELECTION EXAMINATION</h2>
+                <h3 class="text-lg font-semibold text-slate-700 italic">GRADE 8 ENGLISH 3 — E22101</h3>
+                <p class="text-sm text-slate-600 font-sans">Official Testing Standard | Academic Year 2026</p>
+            </div>
+
+            <!-- Student Metadata Form -->
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6 font-sans">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Candidate Full Name *</label>
+                    <input type="text" id="student-name" placeholder="e.g. Somchai Srisuwan" class="w-full px-3 py-2 border-2 border-slate-300 rounded-md focus:border-slate-800 focus:outline-none text-slate-900 font-serif">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Student ID Number *</label>
+                    <input type="text" id="student-id" placeholder="e.g. 804291" class="w-full px-3 py-2 border-2 border-slate-300 rounded-md focus:border-slate-800 focus:outline-none text-slate-900 font-serif">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">School / Institution *</label>
+                    <input type="text" id="student-school" placeholder="e.g. Satriwit School" class="w-full px-3 py-2 border-2 border-slate-300 rounded-md focus:border-slate-800 focus:outline-none text-slate-900 font-serif">
+                </div>
+            </div>
+
+            <!-- Exam Guidelines Smart-Art Box -->
+            <div class="mt-6 bg-slate-50 border-l-4 border-slate-900 p-4 rounded-r-lg font-sans">
+                <h4 class="font-bold text-sm text-slate-900 flex items-center space-x-2">
+                    <i class="fa-solid fa-circle-info text-blue-900"></i>
+                    <span>General Instructions & Guidelines</span>
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2 text-xs text-slate-700">
+                    <p>• <strong>Total Items:</strong> 50 Multiple-Choice Questions (1 Mark Each)</p>
+                    <p>• <strong>Time Allotted:</strong> 40 Minutes (Standardized Timer)</p>
+                    <p>• <strong>Negative Marking:</strong> None. Attempt all questions.</p>
+                    <p>• <strong>Submission:</strong> Accessible anytime. Auto-submits on timer expiry.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- NAVIGATION TABS & QUICK NAVIGATOR BAR -->
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4 bg-white p-4 rounded-lg shadow-md border border-slate-200">
+            <div class="flex flex-wrap gap-2 w-full md:w-auto">
+                <button onclick="scrollToSection('sec-1')" class="px-3 py-1.5 text-xs font-bold rounded bg-slate-800 text-white hover:bg-slate-700">Sec 1 (1-8)</button>
+                <button onclick="scrollToSection('sec-2')" class="px-3 py-1.5 text-xs font-bold rounded bg-slate-100 text-slate-800 hover:bg-slate-200 border">Sec 2 (9-18)</button>
+                <button onclick="scrollToSection('sec-3')" class="px-3 py-1.5 text-xs font-bold rounded bg-slate-100 text-slate-800 hover:bg-slate-200 border">Sec 3 (19-26)</button>
+                <button onclick="scrollToSection('sec-4')" class="px-3 py-1.5 text-xs font-bold rounded bg-slate-100 text-slate-800 hover:bg-slate-200 border">Sec 4 (27-34)</button>
+                <button onclick="scrollToSection('sec-5')" class="px-3 py-1.5 text-xs font-bold rounded bg-slate-100 text-slate-800 hover:bg-slate-200 border">Sec 5 (35-44)</button>
+                <button onclick="scrollToSection('sec-6')" class="px-3 py-1.5 text-xs font-bold rounded bg-slate-100 text-slate-800 hover:bg-slate-200 border">Sec 6 (45-50)</button>
+            </div>
+            
+            <div class="flex items-center space-x-3 w-full md:w-auto justify-between md:justify-end">
+                <span class="text-xs font-bold font-sans text-slate-600">Answered: <strong id="answered-count" class="text-blue-900 text-sm">0</strong>/50</span>
+                <button onclick="toggleQuestionDrawer()" class="px-3 py-1.5 text-xs font-bold bg-yellow-600 text-slate-950 rounded hover:bg-yellow-500 flex items-center space-x-1">
+                    <i class="fa-solid fa-grid"></i>
+                    <span>Question Grid</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- EXPANDABLE QUESTION QUICK-GRID DRAWER -->
+        <div id="question-drawer" class="hidden bg-white p-6 rounded-xl shadow-xl border-2 border-slate-800 transition-all">
+            <h4 class="font-bold text-sm text-slate-900 mb-3 border-b pb-2 flex justify-between items-center">
+                <span><i class="fa-solid fa-list-check mr-2"></i>Question Palette & Status Navigator</span>
+                <span class="text-xs font-normal text-slate-500">Click any number to jump to question</span>
+            </h4>
+            <div id="grid-container" class="grid grid-cols-5 sm:grid-cols-10 gap-2">
+                <!-- Dynamically populated 1 to 50 buttons -->
+            </div>
+        </div>
+
+        <!-- SECTION 1 -->
+        <section id="sec-1" class="bg-white rounded-xl shadow-md p-6 md:p-8 border border-slate-300 space-y-6">
+            <div class="navy-header p-4 rounded-lg flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-bold tracking-wide">SECTION 1 — SHORT CONVERSATION</h2>
+                    <p class="text-xs text-slate-200 font-sans">Questions 1–8 | Choose the best response to complete each conversation.</p>
+                </div>
+                <span class="bg-yellow-500 text-slate-900 text-xs font-bold px-3 py-1 rounded">8 Marks</span>
+            </div>
+
+            <div id="questions-sec-1" class="space-y-6"></div>
+        </section>
+
+        <!-- SECTION 2 -->
+        <section id="sec-2" class="bg-white rounded-xl shadow-md p-6 md:p-8 border border-slate-300 space-y-6">
+            <div class="navy-header p-4 rounded-lg flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-bold tracking-wide">SECTION 2 — GRAMMAR AND VOCABULARY</h2>
+                    <p class="text-xs text-slate-200 font-sans">Questions 9–18 | Choose the best answer to complete each sentence.</p>
+                </div>
+                <span class="bg-yellow-500 text-slate-900 text-xs font-bold px-3 py-1 rounded">10 Marks</span>
+            </div>
+
+            <div id="questions-sec-2" class="space-y-6"></div>
+        </section>
+
+        <!-- SECTION 3 -->
+        <section id="sec-3" class="bg-white rounded-xl shadow-md p-6 md:p-8 border border-slate-300 space-y-6">
+            <div class="navy-header p-4 rounded-lg flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-bold tracking-wide">SECTION 3 — USE OF ENGLISH</h2>
+                    <p class="text-xs text-slate-200 font-sans">Questions 19–26 | Choose the option that best completes or expresses the meaning.</p>
+                </div>
+                <span class="bg-yellow-500 text-slate-900 text-xs font-bold px-3 py-1 rounded">8 Marks</span>
+            </div>
+
+            <div id="questions-sec-3" class="space-y-6"></div>
+        </section>
+
+        <!-- SECTION 4 -->
+        <section id="sec-4" class="bg-white rounded-xl shadow-md p-6 md:p-8 border border-slate-300 space-y-6">
+            <div class="navy-header p-4 rounded-lg flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-bold tracking-wide">SECTION 4 — ERROR IDENTIFICATION</h2>
+                    <p class="text-xs text-slate-200 font-sans">Questions 27–34 | Each sentence contains one error. Choose the underlined part that must be corrected.</p>
+                </div>
+                <span class="bg-yellow-500 text-slate-900 text-xs font-bold px-3 py-1 rounded">8 Marks</span>
+            </div>
+
+            <div id="questions-sec-4" class="space-y-6"></div>
+        </section>
+
+        <!-- SECTION 5 -->
+        <section id="sec-5" class="bg-white rounded-xl shadow-md p-6 md:p-8 border border-slate-300 space-y-8">
+            <div class="navy-header p-4 rounded-lg flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-bold tracking-wide">SECTION 5 — PASSAGE READING</h2>
+                    <p class="text-xs text-slate-200 font-sans">Questions 35–44 | Read Passages A & B carefully before answering.</p>
+                </div>
+                <span class="bg-yellow-500 text-slate-900 text-xs font-bold px-3 py-1 rounded">10 Marks</span>
+            </div>
+
+            <!-- PASSAGE A CARD -->
+            <div class="bg-amber-50/50 p-6 rounded-lg border-2 border-amber-900/20 space-y-4">
+                <div class="flex items-center space-x-2 text-amber-900 border-b border-amber-900/20 pb-2">
+                    <i class="fa-solid fa-book-open text-xl"></i>
+                    <h3 class="font-bold text-lg">Passage A: A Tradition with a New Purpose</h3>
+                </div>
+                <div class="text-sm md:text-base leading-relaxed text-slate-800 space-y-3 font-serif">
+                    <p>Every November, Ban Klang School holds an evening event called <em>River Light Night</em>. The event began many years ago as a small celebration in which families placed handmade decorations near the river and spent time together. Older residents remember that people would often make the decorations from leaves, flowers, and other natural materials.</p>
+                    <p>As the community grew, however, the celebration changed. More visitors came, and some people began using plastic decorations because they were cheap and easy to buy. After several celebrations, students noticed plastic pieces along the riverbank. They became concerned that a tradition intended to bring the community together was also creating a problem for the environment.</p>
+                    <p>Last year, Grade 8 students proposed a new rule: all decorations used in the school event had to be made from natural or reusable materials. At first, some people worried that this would make the activity more difficult. The students therefore organized workshops showing families how to make simple decorations from banana leaves, paper, and materials they already had at home.</p>
+                    <p>The new approach was successful. Families still enjoyed the traditional celebration, but much less rubbish was left behind. More importantly, the project encouraged young people to think about how traditions can continue without damaging the world around them.</p>
+                    <p>The students do not want to replace the tradition. Instead, they believe that respecting a tradition can also mean finding responsible ways to protect <strong>its</strong> future.</p>
+                </div>
+            </div>
+
+            <div id="questions-sec-5-passage-a" class="space-y-6"></div>
+
+            <!-- PASSAGE B CARD -->
+            <div class="bg-sky-50/50 p-6 rounded-lg border-2 border-sky-900/20 space-y-4 mt-8">
+                <div class="flex items-center space-x-2 text-sky-900 border-b border-sky-900/20 pb-2">
+                    <i class="fa-solid fa-hourglass-half text-xl"></i>
+                    <h3 class="font-bold text-lg">Passage B: The Free-Time Experiment</h3>
+                </div>
+                <div class="text-sm md:text-base leading-relaxed text-slate-800 space-y-3 font-serif">
+                    <p>At the beginning of the school term, Ms. Dara asked her Grade 8 class a simple question: “How much of your free time do you choose carefully?”</p>
+                    <p>Most students immediately said they were very busy. However, when they recorded their activities for seven days, many were surprised. Some students spent more time than they expected watching short videos or checking messages. Others discovered that they rarely made time for hobbies they said they enjoyed.</p>
+                    <p>Ms. Dara did not tell students to stop using their phones. Instead, she asked each student to design a two-week “free-time experiment.” Students had to choose one small change and observe what happened. One student decided to read for twenty minutes before using social media in the evening. Another started playing badminton with her sister three times a week. A third student planned to practise drawing whenever he had finished his homework early.</p>
+                    <p>After two weeks, the results were mixed. Not every student followed the plan every day, and several discovered that their first plans had been unrealistic. Nevertheless, many students reported that they had become more aware of their choices. Some also said that planning a specific activity worked better than simply deciding to “use the phone less.”</p>
+                    <p>Ms. Dara considered the experiment successful for an important reason: students did not merely receive advice. They collected information about their own habits, tested an idea, evaluated the results, and decided what they would change next.</p>
+                </div>
+            </div>
+
+            <div id="questions-sec-5-passage-b" class="space-y-6"></div>
+        </section>
+
+        <!-- SECTION 6 -->
+        <section id="sec-6" class="bg-white rounded-xl shadow-md p-6 md:p-8 border border-slate-300 space-y-6">
+            <div class="navy-header p-4 rounded-lg flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-bold tracking-wide">SECTION 6 — CLOZE TEST</h2>
+                    <p class="text-xs text-slate-200 font-sans">Questions 45–50 | Read the passage and choose the best answer for each blank.</p>
+                </div>
+                <span class="bg-yellow-500 text-slate-900 text-xs font-bold px-3 py-1 rounded">6 Marks</span>
+            </div>
+
+            <!-- CLOZE PASSAGE CARD -->
+            <div class="bg-emerald-50/50 p-6 rounded-lg border-2 border-emerald-900/20 leading-relaxed text-slate-800 text-base font-serif space-y-3">
+                <h3 class="font-bold text-emerald-950 text-lg border-b border-emerald-900/20 pb-2">The School Green Challenge</h3>
+                <p>
+                    This month, Grade 8 students are taking part in a school environmental challenge. Each class is trying to reduce the amount of rubbish it produces. Before the challenge began, students 
+                    <span class="inline-block bg-emerald-200 border border-emerald-800 px-2 py-0.5 rounded font-bold text-emerald-950">(45) _____</span> 
+                    information about the kinds of waste found in their classrooms.
+                </p>
+                <p>
+                    One group noticed that many plastic bottles were being thrown away, 
+                    <span class="inline-block bg-emerald-200 border border-emerald-800 px-2 py-0.5 rounded font-bold text-emerald-950">(46) _____</span> 
+                    they decided to encourage students to bring reusable bottles. Another group placed clearly labelled boxes 
+                    <span class="inline-block bg-emerald-200 border border-emerald-800 px-2 py-0.5 rounded font-bold text-emerald-950">(47) _____</span> 
+                    the classroom door so that paper could be collected for recycling.
+                </p>
+                <p>
+                    The students know that one small project will not solve every environmental problem. However, they believe their actions can still make a difference. “If each student 
+                    <span class="inline-block bg-emerald-200 border border-emerald-800 px-2 py-0.5 rounded font-bold text-emerald-950">(48) _____</span> 
+                    one useful change, our school 
+                    <span class="inline-block bg-emerald-200 border border-emerald-800 px-2 py-0.5 rounded font-bold text-emerald-950">(49) _____</span> 
+                    much less waste,” one student explained.
+                </p>
+                <p>
+                    The challenge is not only about winning. Students are also learning to examine a problem and choose responsible solutions. At the end of the month, each class will present 
+                    <span class="inline-block bg-emerald-200 border border-emerald-800 px-2 py-0.5 rounded font-bold text-emerald-950">(50) _____</span> 
+                    results to the school.
+                </p>
+            </div>
+
+            <div id="questions-sec-6" class="space-y-6"></div>
+        </section>
+
+        <!-- TEACHER-ONLY SYLLABUS AUDIT & BLUEPRINT DRAWER -->
+        <div class="bg-slate-100 rounded-xl p-6 border-2 border-slate-300 space-y-4">
+            <button onclick="toggleTeacherSection()" class="w-full flex justify-between items-center text-left font-bold text-slate-900 text-lg focus:outline-none">
+                <span class="flex items-center space-x-2">
+                    <i class="fa-solid fa-graduation-cap text-yellow-600"></i>
+                    <span>Teacher Reference: Test Blueprint & Syllabus Audit Suite</span>
+                </span>
+                <i id="teacher-chevron" class="fa-solid fa-chevron-down text-slate-600"></i>
+            </button>
+
+            <div id="teacher-section" class="hidden space-y-6 font-sans pt-4 border-t border-slate-300">
+                <!-- Blueprint Table -->
+                <div class="overflow-x-auto">
+                    <h4 class="font-bold text-sm text-slate-800 mb-2 uppercase tracking-wide">Test Specification Blueprint</h4>
+                    <table class="w-full text-xs text-left text-slate-700 border border-slate-300">
+                        <thead class="bg-slate-800 text-white uppercase">
+                            <tr>
+                                <th class="p-2 border">Section</th>
+                                <th class="p-2 border">Questions</th>
+                                <th class="p-2 border">Items</th>
+                                <th class="p-2 border">Primary Construct</th>
+                                <th class="p-2 border">Dominant Cognition</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white border-b"><td class="p-2 font-bold border">Short Conversation</td><td class="p-2 border">1–8</td><td class="p-2 border">8</td><td class="p-2 border">Pragmatic communication, appropriate responses</td><td class="p-2 border">Understand–Evaluate</td></tr>
+                            <tr class="bg-slate-50 border-b"><td class="p-2 font-bold border">Grammar & Vocabulary</td><td class="p-2 border">9–18</td><td class="p-2 border">10</td><td class="p-2 border">Explicit syllabus grammar in context</td><td class="p-2 border">Apply–Analyze</td></tr>
+                            <tr class="bg-white border-b"><td class="p-2 font-bold border">Use of English</td><td class="p-2 border">19–26</td><td class="p-2 border">8</td><td class="p-2 border">Integrated language application</td><td class="p-2 border">Apply–Analyze</td></tr>
+                            <tr class="bg-slate-50 border-b"><td class="p-2 font-bold border">Error Identification</td><td class="p-2 border">27–34</td><td class="p-2 border">8</td><td class="p-2 border">Metalinguistic diagnosis</td><td class="p-2 border">Apply–Analyze</td></tr>
+                            <tr class="bg-white border-b"><td class="p-2 font-bold border">Passage Reading</td><td class="p-2 border">35–44</td><td class="p-2 border">10</td><td class="p-2 border">Detail, gist, reference, inference, evaluation</td><td class="p-2 border">Understand–Evaluate</td></tr>
+                            <tr class="bg-slate-50 border-b"><td class="p-2 font-bold border">Cloze Test</td><td class="p-2 border">45–50</td><td class="p-2 border">6</td><td class="p-2 border">Grammar + discourse integration</td><td class="p-2 border">Apply–Analyze</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Elite Discrimination Items Info -->
+                <div class="bg-yellow-50 border-l-4 border-yellow-600 p-4 rounded-r">
+                    <h5 class="font-bold text-xs text-yellow-900 uppercase">Higher-Order Discriminator Items for Top Cohort Filtering</h5>
+                    <p class="text-xs text-yellow-800 mt-1">
+                        Items targeted for elite discrimination (Top 0.5% candidates): <strong>Q19, Q20, Q24, Q25, Q26, Q28, Q29, Q33, Q35, Q38, Q42, Q43, Q44</strong>. 
+                        These questions require temporal reasoning, meaning preservation, pragmatic judgment, or evaluative reading.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- STICKY BOTTOM ACTION BAR -->
+    <div class="fixed bottom-0 left-0 right-0 bg-slate-900 text-white border-t-2 border-yellow-600 py-3 px-4 shadow-2xl z-40 no-print">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <span class="text-xs sm:text-sm font-sans">
+                    Completion Status: <strong id="bottom-status" class="text-yellow-400">0 of 50 Answered</strong>
+                </span>
+            </div>
+            <button onclick="submitExam()" class="bg-yellow-500 hover:bg-yellow-400 text-slate-950 font-bold px-6 py-2 rounded-md shadow-md text-sm sm:text-base transition flex items-center space-x-2">
+                <i class="fa-solid fa-square-check"></i>
+                <span>Finalize & Submit Exam</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- CUSTOM IN-APP CONFIRMATION MODAL (Replaces browser confirm() block) -->
+    <div id="submit-confirm-modal" class="fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl border-2 border-slate-900 font-sans">
+            <div class="flex items-center space-x-3 text-amber-600">
+                <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+                <h3 class="text-lg font-bold text-slate-900">Unanswered Questions Warning</h3>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed" id="confirm-modal-msg">
+                You still have unanswered questions. Are you sure you want to finalize your submission?
+            </p>
+            <div class="flex items-center justify-end space-x-3 pt-3 border-t border-slate-200">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold rounded-lg transition">
+                    Return to Exam
+                </button>
+                <button onclick="executeSubmission()" class="px-4 py-2 bg-yellow-600 hover:bg-yellow-500 text-slate-950 text-sm font-bold rounded-lg transition shadow">
+                    Submit Anyway
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUTOMATED GRADING & DIAGNOSTIC REPORT MODAL -->
+    <div id="results-modal" class="fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4 hidden overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border-4 border-slate-900 p-6 sm:p-8 space-y-6">
+            
+            <!-- Modal Header -->
+            <div class="flex justify-between items-start border-b-2 border-slate-900 pb-4">
+                <div>
+                    <span class="bg-blue-900 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider font-sans">Official Diagnostic Report</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Performance & Learning Diagnostics</h2>
+                    <p class="text-xs text-slate-600 font-sans" id="modal-student-info">Candidate: Somchai | ID: 804291</p>
+                </div>
+                <button onclick="closeModal()" class="text-slate-500 hover:text-slate-800 text-2xl font-bold">&times;</button>
+            </div>
+
+            <!-- Score Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 font-sans">
+                <div class="bg-slate-900 text-white p-4 rounded-xl text-center space-y-1">
+                    <span class="text-xs text-slate-400 uppercase tracking-wider">Total Raw Score</span>
+                    <div id="report-score" class="text-4xl font-extrabold text-yellow-400">0 / 50</div>
+                    <span id="report-percent" class="text-xs text-yellow-200 font-mono">0.0% Achievement</span>
+                </div>
+                <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl text-center space-y-1">
+                    <span class="text-xs text-blue-900 font-bold uppercase tracking-wider">Performance Band</span>
+                    <div id="report-band" class="text-xl font-bold text-blue-900 mt-2">Evaluation Pending</div>
+                    <span id="report-rank" class="text-xs text-blue-700">Provincial Standards</span>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-center space-y-1">
+                    <span class="text-xs text-emerald-900 font-bold uppercase tracking-wider">Higher-Order Items</span>
+                    <div id="report-ho-score" class="text-2xl font-bold text-emerald-900 mt-1">0 / 13</div>
+                    <span class="text-xs text-emerald-700">Elite Discrimination Mastery</span>
+                </div>
+            </div>
+
+            <!-- Section Breakdown Bar Visualizer -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3 font-sans">
+                <h4 class="font-bold text-sm text-slate-900">Section-by-Section Mastery Breakdown</h4>
+                <div id="section-bars-container" class="space-y-2">
+                    <!-- Dynamic Bars inserted here -->
+                </div>
+            </div>
+
+            <!-- Detailed Strengths & Weaknesses Analysis -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 font-sans text-xs">
+                <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl space-y-2">
+                    <h5 class="font-bold text-emerald-900 text-sm flex items-center space-x-2">
+                        <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                        <span>Identified Core Strengths</span>
+                    </h5>
+                    <ul id="strengths-list" class="list-disc pl-4 space-y-1 text-emerald-900">
+                        <li>Evaluating performance...</li>
+                    </ul>
+                </div>
+                <div class="bg-rose-50 border border-rose-200 p-4 rounded-xl space-y-2">
+                    <h5 class="font-bold text-rose-900 text-sm flex items-center space-x-2">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+                        <span>Areas for Actionable Improvement</span>
+                    </h5>
+                    <ul id="weakness-list" class="list-disc pl-4 space-y-1 text-rose-900">
+                        <li>Evaluating performance...</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-200 font-sans">
+                <button onclick="downloadWordDoc()" class="w-full sm:w-auto bg-blue-900 hover:bg-blue-800 text-white font-bold px-6 py-2.5 rounded-lg text-sm flex items-center justify-center space-x-2 shadow">
+                    <i class="fa-solid fa-file-word text-yellow-400"></i>
+                    <span>Download Diagnostic Report (.DOC)</span>
+                </button>
+                <button onclick="closeModal()" class="w-full sm:w-auto bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-6 py-2.5 rounded-lg text-sm">
+                    Review Item Corrections
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // QUESTION DATABASE AND METADATA
+        const questionsData = [
+            // Section 1: Short Conversation
+            { id: 1, section: 1, text: "Nina: Would you mind helping me carry these books to the library?\nMark: __________", options: { A: "Yes, the books are very interesting.", B: "Not at all. I'll help you.", C: "I don't mind the library.", D: "No, you wouldn't." }, answer: "B", topic: "Polite Requests", construct: "Pragmatic Communication", cognitive: "Understand–Evaluate" },
+            { id: 2, section: 1, text: "Pete: I'm not sure what to do for our English project.\nMali: __________", options: { A: "Why don't we make a short presentation about local traditions?", B: "We didn't make the presentation yesterday.", C: "The project is on the teacher's desk.", D: "I don't know why the tradition happened." }, answer: "A", topic: "Suggestions", construct: "Pragmatic Communication", cognitive: "Understand–Evaluate" },
+            { id: 3, section: 1, text: "Teacher: Your presentation should focus on how the tradition has changed.\nStudent: Sorry, do you mean we should compare the past with the present?\nTeacher: __________", options: { A: "No, I didn't present it.", B: "Yes, that's exactly what I mean.", C: "Yes, you had to change the past.", D: "No, traditions aren't comparisons." }, answer: "B", topic: "Clarification", construct: "Pragmatic Communication", cognitive: "Understand–Evaluate" },
+            { id: 4, section: 1, text: "Ben: We're going cycling after school. Would you like to come?\nTom: __________", options: { A: "I'd love to, but I have to finish my assignment today.", B: "Yes, I would come yesterday.", C: "No, cycling didn't finish.", D: "I couldn't like cycling." }, answer: "A", topic: "Invitations & Declining Politely", construct: "Pragmatic Communication", cognitive: "Understand–Evaluate" },
+            { id: 5, section: 1, text: "Anna: My family celebrates New Year differently from yours.\nMay: __________", options: { A: "Then your family's way must be wrong.", B: "That's interesting. What does your family usually do?", C: "You should celebrate exactly as we do.", D: "Traditions couldn't be different." }, answer: "B", topic: "Conversational Interest", construct: "Pragmatic Communication", cognitive: "Understand–Evaluate" },
+            { id: 6, section: 1, text: "Jack: The weather looks terrible. What should we do about the outdoor activity?\nPim: __________", options: { A: "If it rains, we'll move the activity inside.", B: "If it rained, we move it yesterday.", C: "It rains because the activity is indoors.", D: "We had moved it if it rains." }, answer: "A", topic: "First Conditional in Context", construct: "Pragmatic Communication", cognitive: "Understand–Evaluate" },
+            { id: 7, section: 1, text: "Jane: Is this your water bottle?\nKen: No. Mine is blue. I think this one is __________. ", options: { A: "her", B: "she", C: "hers", D: "herself" }, answer: "C", topic: "Possessive Pronouns", construct: "Pragmatic Communication", cognitive: "Understand–Evaluate" },
+            { id: 8, section: 1, text: "Leo: You seem worried about tomorrow's competition.\nAom: A little. There will be so many strong students.\nLeo: __________", options: { A: "Then don't prepare for it.", B: "You have prepared carefully. Just do your best.", C: "Strong students couldn't study English.", D: "Competitions are always easy." }, answer: "B", topic: "Encouragement", construct: "Pragmatic Communication", cognitive: "Understand–Evaluate" },
+
+            // Section 2: Grammar & Vocabulary
+            { id: 9, section: 2, text: "Niran usually __________ football after school, but this week he __________ for the English competition instead.", options: { A: "plays / is preparing", B: "is playing / prepares", C: "played / prepares", D: "plays / prepared" }, answer: "A", topic: "Present Simple vs Continuous", construct: "Syllabus Grammar", cognitive: "Apply–Analyze" },
+            { id: 10, section: 2, text: "Sara enjoys __________ books in her free time, and she plans __________ a book club next month.", options: { A: "read / starting", B: "reading / to start", C: "to read / start", D: "reading / starting" }, answer: "B", topic: "Gerunds & Infinitives", construct: "Syllabus Grammar", cognitive: "Apply–Analyze" },
+            { id: 11, section: 2, text: "Last year, students __________ wear traditional clothes during the school cultural festival.", options: { A: "had to", B: "have to", C: "are having to", D: "will have to" }, answer: "A", topic: "Obligation (had to)", construct: "Syllabus Grammar", cognitive: "Apply–Analyze" },
+            { id: 12, section: 2, text: "The museum was closed yesterday, so we __________ go inside.", options: { A: "don't have to", B: "couldn't", C: "aren't going to", D: "haven't" }, answer: "B", topic: "Past Ability/Permission (couldn't)", construct: "Syllabus Grammar", cognitive: "Apply–Analyze" },
+            { id: 13, section: 2, text: "The students are waiting __________ the entrance of the museum.", options: { A: "at", B: "on", C: "from", D: "by to" }, answer: "A", topic: "Prepositions of Place", construct: "Syllabus Grammar", cognitive: "Apply–Analyze" },
+            { id: 14, section: 2, text: "My poster is on the wall. Where is __________?", options: { A: "your", B: "yours", C: "you", D: "yourself" }, answer: "B", topic: "Possessive Pronouns", construct: "Syllabus Grammar", cognitive: "Apply–Analyze" },
+            { id: 15, section: 2, text: "By the time we arrived at the hall, the ceremony __________.", options: { A: "starts", B: "started", C: "had started", D: "is starting" }, answer: "C", topic: "Past Perfect", construct: "Syllabus Grammar", cognitive: "Apply–Analyze" },
+            { id: 16, section: 2, text: "When my grandfather was young, he __________ walk to school because there were very few buses.", options: { A: "would often", B: "often would to", C: "is often", D: "had often to" }, answer: "A", topic: "Past Habits (would + adverb)", construct: "Syllabus Grammar", cognitive: "Apply–Analyze" },
+            { id: 17, section: 2, text: "If everyone __________ reusable bottles, we __________ less plastic waste.", options: { A: "uses / will produce", B: "will use / produce", C: "used / will producing", D: "is using / produced" }, answer: "A", topic: "First Conditional", construct: "Syllabus Grammar", cognitive: "Apply–Analyze" },
+            { id: 18, section: 2, text: "The group wanted to continue the outdoor activity, __________ the rain became too heavy.", options: { A: "and", B: "but", C: "so", D: "or" }, answer: "B", topic: "Compound Sentences / Conjunctions", construct: "Syllabus Grammar", cognitive: "Apply–Analyze" },
+
+            // Section 3: Use of English
+            { id: 19, section: 3, text: "Which sentence best shows that one past action happened before another past action?", options: { A: "The students left before the teacher is arriving.", B: "The students had left before the teacher arrived.", C: "The students leave before the teacher arrived.", D: "The students are leaving before the teacher had arrived." }, answer: "B", topic: "Past Perfect Function", construct: "Integrated Application", cognitive: "Apply–Analyze", higherOrder: true },
+            { id: 20, section: 3, text: "Which sentence has the closest meaning to:\n“Study carefully, or you may not pass the selection test.”", options: { A: "If you study carefully, you certainly fail the test.", B: "If you don't study carefully, you may not pass the test.", C: "If you didn't study carefully, you don't pass the test.", D: "If you won't study carefully, you may pass the test." }, answer: "B", topic: "Conditional Paraphrasing", construct: "Integrated Application", cognitive: "Apply–Analyze", higherOrder: true },
+            { id: 21, section: 3, text: "During the school trip, students were required to remain with their groups.\nWhich sentence expresses the same idea?", options: { A: "Students couldn't remain with their groups.", B: "Students had to remain with their groups.", C: "Students would remain with their groups yesterday.", D: "Students are remaining with their groups in the past." }, answer: "B", topic: "Obligation Paraphrasing", construct: "Integrated Application", cognitive: "Apply–Analyze" },
+            { id: 22, section: 3, text: "Which sentence is grammatically correct?", options: { A: "Tina enjoys to learn about international traditions.", B: "Tina enjoys learning about international traditions.", C: "Tina enjoys learn about international traditions.", D: "Tina enjoying to learn about international traditions." }, answer: "B", topic: "Gerund Structures", construct: "Integrated Application", cognitive: "Apply–Analyze" },
+            { id: 23, section: 3, text: "Somchai's team has finished its poster, but our team has not finished __________ yet.", options: { A: "our", B: "ours", C: "us", D: "we" }, answer: "B", topic: "Possessive Pronouns", construct: "Integrated Application", cognitive: "Apply–Analyze" },
+            { id: 24, section: 3, text: "Choose the best way to combine the sentences:\n'The students wanted to clean the park. It started to rain heavily.'", options: { A: "The students wanted to clean the park, but it started to rain heavily.", B: "The students wanted to clean the park, or it started to rain heavily.", C: "The students wanted to clean the park, so it started to rain heavily.", D: "The students wanted to clean the park, and because it started to rain heavily." }, answer: "A", topic: "Sentence Synthesis", construct: "Integrated Application", cognitive: "Apply–Analyze", higherOrder: true },
+            { id: 25, section: 3, text: "Mina arrived at 9:00. The competition registration closed at 8:45.\nWhich sentence best describes the situation?", options: { A: "When Mina arrived, registration is closing.", B: "When Mina arrived, registration had already closed.", C: "When Mina had arrived, registration closes.", D: "When Mina arrives, registration closed already." }, answer: "B", topic: "Temporal Reasoning", construct: "Integrated Application", cognitive: "Apply–Analyze", higherOrder: true },
+            { id: 26, section: 3, text: "Which sentence is the most appropriate for politely disagreeing during a group discussion?", options: { A: "That's completely wrong. Stop talking about it.", B: "I understand your point, but I see the situation differently.", C: "Your idea couldn't be useful.", D: "I disagree because my idea is always better." }, answer: "B", topic: "Polite Disagreement", construct: "Integrated Application", cognitive: "Apply–Analyze", higherOrder: true },
+
+            // Section 4: Error Identification
+            { id: 27, section: 4, text: "My brother (A) <u>enjoys</u> (B) <u>to play</u> badminton (C) <u>with his friends</u> (D) <u>after school</u>.", options: { A: "enjoys", B: "to play", C: "with his friends", D: "after school" }, answer: "B", topic: "Gerund vs Infinitive Error", construct: "Metalinguistic Diagnosis", cognitive: "Apply–Analyze" },
+            { id: 28, section: 4, text: "When we reached the hall, the performance (A) <u>had already</u> (B) <u>began</u>, so we (C) <u>quietly found</u> (D) <u>our seats</u>.", options: { A: "had already", B: "began", C: "quietly found", D: "our seats" }, answer: "B", topic: "Past Perfect Participle Error", construct: "Metalinguistic Diagnosis", cognitive: "Apply–Analyze", higherOrder: true },
+            { id: 29, section: 4, text: "(A) <u>If it will rain</u> tomorrow, we (B) <u>will hold the competition</u> (C) <u>inside</u> the school (D) <u>gym</u>.", options: { A: "If it will rain", B: "will hold the competition", C: "inside", D: "gym" }, answer: "A", topic: "First Conditional Structure Error", construct: "Metalinguistic Diagnosis", cognitive: "Apply–Analyze", higherOrder: true },
+            { id: 30, section: 4, text: "This red backpack (A) <u>is her</u>, but (B) <u>the blue one</u> (C) <u>is mine</u>, so please (D) <u>give it to me</u>.", options: { A: "is her", B: "the blue one", C: "is mine", D: "give it to me" }, answer: "A", topic: "Possessive Pronoun Error", construct: "Metalinguistic Diagnosis", cognitive: "Apply–Analyze" },
+            { id: 31, section: 4, text: "The students (A) <u>are waiting</u> (B) <u>on the bus stop</u> because the bus (C) <u>is arriving</u> (D) <u>in ten minutes</u>.", options: { A: "are waiting", B: "on the bus stop", C: "is arriving", D: "in ten minutes" }, answer: "B", topic: "Preposition Error", construct: "Metalinguistic Diagnosis", cognitive: "Apply–Analyze" },
+            { id: 32, section: 4, text: "We (A) <u>didn't had to</u> bring food because (B) <u>the school provided</u> lunch (C) <u>for everyone</u> (D) <u>yesterday</u>.", options: { A: "didn't had to", B: "the school provided", C: "for everyone", D: "yesterday" }, answer: "A", topic: "Past Auxiliary Error", construct: "Metalinguistic Diagnosis", cognitive: "Apply–Analyze" },
+            { id: 33, section: 4, text: "When my father was a child, he (A) <u>would usually</u> (B) <u>went</u> fishing (C) <u>with his grandfather</u> (D) <u>on Sundays</u>.", options: { A: "would usually", B: "went", C: "with his grandfather", D: "on Sundays" }, answer: "B", topic: "Would + Base Form Error", construct: "Metalinguistic Diagnosis", cognitive: "Apply–Analyze", higherOrder: true },
+            { id: 34, section: 4, text: "The students (A) <u>are preparing</u> their posters because they (B) <u>want presenting</u> their ideas (C) <u>clearly</u> (D) <u>tomorrow morning</u>.", options: { A: "are preparing", B: "want presenting", C: "clearly", D: "tomorrow morning" }, answer: "B", topic: "Verb Pattern (want + to-inf) Error", construct: "Metalinguistic Diagnosis", cognitive: "Apply–Analyze" },
+
+            // Section 5: Passage Reading
+            { id: 35, section: 5, passage: "A", text: "What is the main idea of Passage A?", options: { A: "Traditional celebrations should always remain exactly the same.", B: "Students helped adapt a community tradition to make it more environmentally responsible.", C: "Plastic decorations are less expensive than natural decorations.", D: "Young people no longer enjoy traditional celebrations." }, answer: "B", topic: "Main Idea", construct: "Reading Comprehension", cognitive: "Understand–Evaluate", higherOrder: true },
+            { id: 36, section: 5, passage: "A", text: "Why did the students become concerned?", options: { A: "Too few families attended the event.", B: "The decorations were too difficult to make.", C: "Plastic waste was being left near the river.", D: "Older residents wanted to cancel the celebration." }, answer: "C", topic: "Factual Detail", construct: "Reading Comprehension", cognitive: "Understand–Evaluate" },
+            { id: 37, section: 5, passage: "A", text: "Why did the students organize workshops?", options: { A: "To teach families how to prepare suitable decorations", B: "To stop families from attending the event", C: "To sell expensive decorations to visitors", D: "To teach residents how to swim in the river" }, answer: "A", topic: "Purpose Identification", construct: "Reading Comprehension", cognitive: "Understand–Evaluate" },
+            { id: 38, section: 5, passage: "A", text: "What can reasonably be inferred about the students?", options: { A: "They believed environmental protection and cultural traditions could support each other.", B: "They wanted all local traditions to disappear.", C: "They thought only young people should attend the celebration.", D: "They preferred plastic because it was easy to buy." }, answer: "A", topic: "Inference", construct: "Reading Comprehension", cognitive: "Understand–Evaluate", higherOrder: true },
+            { id: 39, section: 5, passage: "A", text: "In the final paragraph, the word “its” in “protect its future” refers to __________.", options: { A: "the school", B: "the river", C: "the tradition", D: "the workshop" }, answer: "C", topic: "Pronoun Reference", construct: "Reading Comprehension", cognitive: "Understand–Evaluate" },
+
+            { id: 40, section: 5, passage: "B", text: "What first surprised many students?", options: { A: "They had no free time at all.", B: "Their actual use of free time was different from what they expected.", C: "Their teacher wanted them to stop using phones completely.", D: "They were required to play badminton every day." }, answer: "B", topic: "Factual Detail", construct: "Reading Comprehension", cognitive: "Understand–Evaluate" },
+            { id: 41, section: 5, passage: "B", text: "What was the main purpose of the two-week experiment?", options: { A: "To punish students who used social media", B: "To compare students' examination scores", C: "To help students investigate and improve their own free-time choices", D: "To decide which student had the best hobby" }, answer: "C", topic: "Main Purpose", construct: "Reading Comprehension", cognitive: "Understand–Evaluate" },
+            { id: 42, section: 5, passage: "B", text: "Why does the writer mention that some plans were unrealistic?", options: { A: "To show that unsuccessful attempts could still help students learn", B: "To prove that planning free time is useless", C: "To explain why the teacher cancelled the experiment", D: "To show that students should never change their plans" }, answer: "A", topic: "Author's Intent", construct: "Reading Comprehension", cognitive: "Understand–Evaluate", higherOrder: true },
+            { id: 43, section: 5, passage: "B", text: "According to the passage, which strategy appeared to work better?", options: { A: "Completely avoiding all technology", B: "Waiting until someone else chose an activity", C: "Choosing a specific positive activity instead of making a vague goal", D: "Spending all free time studying" }, answer: "C", topic: "Strategy Evaluation", construct: "Reading Comprehension", cognitive: "Understand–Evaluate", higherOrder: true },
+            { id: 44, section: 5, passage: "B", text: "Which statement best explains why Ms. Dara considered the project successful?", options: { A: "Every student followed the original plan perfectly.", B: "Students learned by collecting information, testing ideas, and evaluating their own results.", C: "Students stopped using mobile phones.", D: "The project required almost no effort from the class." }, answer: "B", topic: "Evaluative Reasoning", construct: "Reading Comprehension", cognitive: "Understand–Evaluate", higherOrder: true },
+
+            // Section 6: Cloze Test
+            { id: 45, section: 6, text: "Before the challenge began, students (45) __________ information about the kinds of waste found in their classrooms.", options: { A: "collected", B: "collect", C: "are collect", D: "collecting" }, answer: "A", topic: "Past Tense in Narrative Context", construct: "Cloze Integration", cognitive: "Apply–Analyze" },
+            { id: 46, section: 6, text: "One group noticed that many plastic bottles were being thrown away, (46) __________ they decided to encourage students...", options: { A: "but", B: "or", C: "so", D: "because of" }, answer: "C", topic: "Conjunction of Result (so)", construct: "Cloze Integration", cognitive: "Apply–Analyze" },
+            { id: 47, section: 6, text: "...placed clearly labelled boxes (47) __________ the classroom door so that paper could be collected...", options: { A: "near", B: "during", C: "between of", D: "from to" }, answer: "A", topic: "Preposition of Location (near)", construct: "Cloze Integration", cognitive: "Apply–Analyze" },
+            { id: 48, section: 6, text: "“If each student (48) __________ one useful change, our school (49) _____ much less waste,”...", options: { A: "makes", B: "will make", C: "made", D: "making" }, answer: "A", topic: "First Conditional (If-clause)", construct: "Cloze Integration", cognitive: "Apply–Analyze" },
+            { id: 49, section: 6, text: "...our school (49) __________ much less waste,” one student explained.", options: { A: "produces", B: "produced", C: "will produce", D: "producing" }, answer: "C", topic: "First Conditional (Result-clause)", construct: "Cloze Integration", cognitive: "Apply–Analyze" },
+            { id: 50, section: 6, text: "At the end of the month, each class will present (50) __________ results to the school.", options: { A: "their", B: "theirs", C: "they", D: "them" }, answer: "A", topic: "Possessive Determiner", construct: "Cloze Integration", cognitive: "Apply–Analyze" }
+        ];
+
+        // GLOBAL EXAM STATE
+        let studentAnswers = {};
+        let timerSeconds = 40 * 60; // 40 Minutes
+        let timerInterval = null;
+        let isSubmitted = false;
+
+        // INITIALIZATION ON LOAD
+        window.onload = function() {
+            renderAllQuestions();
+            renderQuestionGrid();
+            startTimer();
+            updateProgress();
+        };
+
+        // TIMER SYSTEM
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                if (timerSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    executeSubmission();
+                    return;
+                }
+                timerSeconds--;
+                const minutes = Math.floor(timerSeconds / 60);
+                const seconds = timerSeconds % 60;
+                const display = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                const timerEl = document.getElementById('timer-display');
+                if (timerEl) timerEl.innerText = display;
+
+                // Visual Warning if < 5 mins
+                if (timerSeconds < 300 && timerEl) {
+                    timerEl.classList.add('text-red-500', 'animate-pulse');
+                }
+            }, 1000);
+        }
+
+        // RENDER QUESTIONS
+        function renderAllQuestions() {
+            questionsData.forEach(q => {
+                let targetId = `questions-sec-${q.section}`;
+                if (q.section === 5) {
+                    targetId = q.passage === "A" ? "questions-sec-5-passage-a" : "questions-sec-5-passage-b";
+                }
+                const container = document.getElementById(targetId);
+                if (!container) return;
+
+                const qCard = document.createElement('div');
+                qCard.id = `q-container-${q.id}`;
+                qCard.className = "p-4 sm:p-5 rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition space-y-3";
+
+                // Format Question Prompt text with line breaks
+                const formattedText = q.text.replace(/\n/g, '<br>');
+
+                let html = `
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-center space-x-2">
+                            <span class="navy-header font-bold text-xs px-2.5 py-1 rounded font-sans">Q${q.id}</span>
+                            ${q.higherOrder ? `<span class="bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold px-2 py-0.5 rounded uppercase font-sans">Higher Order</span>` : ''}
+                        </div>
+                        <span class="text-xs text-slate-400 font-sans">1 Mark</span>
+                    </div>
+                    <div class="text-base text-slate-900 font-serif leading-relaxed font-semibold">${formattedText}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 font-serif text-sm">
+                `;
+
+                Object.keys(q.options).forEach(optKey => {
+                    html += `
+                        <div class="custom-radio">
+                            <input type="radio" id="q${q.id}_${optKey}" name="question_${q.id}" value="${optKey}" onchange="registerAnswer(${q.id}, '${optKey}')" class="hidden">
+                            <label for="q${q.id}_${optKey}" class="flex items-start space-x-3 p-3 rounded-md border border-slate-300 bg-white cursor-pointer hover:border-slate-800 transition">
+                                <span class="font-bold text-slate-700 w-5 flex-shrink-0 font-sans">${optKey}.</span>
+                                <span class="text-slate-900">${q.options[optKey]}</span>
+                            </label>
+                        </div>
+                    `;
+                });
+
+                html += `</div>`;
+                qCard.innerHTML = html;
+                container.appendChild(qCard);
+            });
+        }
+
+        // RENDER GRID NAVIGATOR
+        function renderQuestionGrid() {
+            const grid = document.getElementById('grid-container');
+            grid.innerHTML = '';
+            for (let i = 1; i <= 50; i++) {
+                const btn = document.createElement('button');
+                btn.id = `grid-btn-${i}`;
+                btn.className = "h-8 text-xs font-bold rounded border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 transition font-sans";
+                btn.innerText = i;
+                btn.onclick = () => scrollToQuestion(i);
+                grid.appendChild(btn);
+            }
+        }
+
+        // INTERACTION: REGISTER ANSWER
+        function registerAnswer(questionId, choice) {
+            studentAnswers[questionId] = choice;
+
+            // Update Grid style
+            const gridBtn = document.getElementById(`grid-btn-${questionId}`);
+            if (gridBtn) {
+                gridBtn.className = "h-8 text-xs font-bold rounded bg-slate-900 text-white border border-slate-900 font-sans";
+            }
+
+            // Update Card highlight
+            const card = document.getElementById(`q-container-${questionId}`);
+            if (card) {
+                card.classList.remove('bg-slate-50/50');
+                card.classList.add('bg-blue-50/40', 'border-blue-300');
+            }
+
+            updateProgress();
+        }
+
+        // UPDATE PROGRESS BAR & COUNTER
+        function updateProgress() {
+            const count = Object.keys(studentAnswers).length;
+            document.getElementById('answered-count').innerText = count;
+            document.getElementById('bottom-status').innerText = `${count} of 50 Answered`;
+            const pct = (count / 50) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+        }
+
+        // SCROLL HELPERS
+        function scrollToSection(secId) {
+            const el = document.getElementById(secId);
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function scrollToQuestion(qId) {
+            const el = document.getElementById(`q-container-${qId}`);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth' });
+                toggleQuestionDrawer();
+            }
+        }
+
+        function toggleQuestionDrawer() {
+            const drawer = document.getElementById('question-drawer');
+            drawer.classList.toggle('hidden');
+        }
+
+        function toggleTeacherSection() {
+            const sec = document.getElementById('teacher-section');
+            const chev = document.getElementById('teacher-chevron');
+            sec.classList.toggle('hidden');
+            chev.classList.toggle('rotate-180');
+        }
+
+        // SUBMIT CONTROL & CUSTOM MODAL HANDLERS
+        function submitExam(force = false) {
+            if (isSubmitted) {
+                document.getElementById('results-modal').classList.remove('hidden');
+                return;
+            }
+
+            const unanswered = 50 - Object.keys(studentAnswers).length;
+            if (!force && unanswered > 0 && timerSeconds > 0) {
+                const msgEl = document.getElementById('confirm-modal-msg');
+                if (msgEl) {
+                    msgEl.innerText = `You still have ${unanswered} unanswered question(s) out of 50. Are you sure you want to finalize your submission?`;
+                }
+                document.getElementById('submit-confirm-modal').classList.remove('hidden');
+                return;
+            }
+
+            closeConfirmModal();
+            executeSubmission();
+        }
+
+        function closeConfirmModal() {
+            const confirmModal = document.getElementById('submit-confirm-modal');
+            if (confirmModal) confirmModal.classList.add('hidden');
+        }
+
+        // SUBMIT AND DIAGNOSTIC ENGINE
+        function executeSubmission() {
+            isSubmitted = true;
+            if (timerInterval) clearInterval(timerInterval);
+            closeConfirmModal();
+
+            // Fetch Student Details
+            const name = document.getElementById('student-name').value || 'Candidate';
+            const idNum = document.getElementById('student-id').value || 'Unassigned ID';
+            const school = document.getElementById('student-school').value || 'Provincial School';
+
+            // Calculate Metrics
+            let score = 0;
+            let hoScore = 0;
+            let sectionScores = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+            let sectionTotals = { 1: 8, 2: 10, 3: 8, 4: 8, 5: 10, 6: 6 };
+            let topicPerformance = {};
+
+            questionsData.forEach(q => {
+                const isCorrect = studentAnswers[q.id] === q.answer;
+                
+                // Track topic metrics
+                if (!topicPerformance[q.topic]) {
+                    topicPerformance[q.topic] = { correct: 0, total: 0 };
+                }
+                topicPerformance[q.topic].total++;
+
+                if (isCorrect) {
+                    score++;
+                    sectionScores[q.section]++;
+                    topicPerformance[q.topic].correct++;
+                    if (q.higherOrder) hoScore++;
+                }
+
+                // Inline Feedback Styling on main view
+                const card = document.getElementById(`q-container-${q.id}`);
+                if (card) {
+                    if (isCorrect) {
+                        card.classList.add('border-green-500', 'bg-green-50/30');
+                    } else {
+                        card.classList.add('border-red-400', 'bg-red-50/30');
+                    }
+                }
+            });
+
+            // Calculate Performance Band
+            const percentage = ((score / 50) * 100).toFixed(1);
+            let band = "Standard Competency";
+            if (percentage >= 90) band = "High Distinction (Provincial Elite)";
+            else if (percentage >= 75) band = "Advanced Distinction";
+            else if (percentage >= 60) band = "Proficient Reader";
+            else if (percentage >= 50) band = "Developing Competency";
+            else band = "Needs Targeted Remediation";
+
+            // Update Modal UI
+            document.getElementById('modal-student-info').innerText = `Candidate: ${name} | ID: ${idNum} | School: ${school}`;
+            document.getElementById('report-score').innerText = `${score} / 50`;
+            document.getElementById('report-percent').innerText = `${percentage}% Accuracy`;
+            document.getElementById('report-band').innerText = band;
+            document.getElementById('report-ho-score').innerText = `${hoScore} / 13`;
+
+            // Build Section Bars
+            const secNames = {
+                1: "Section 1: Short Conversation",
+                2: "Section 2: Grammar & Vocabulary",
+                3: "Section 3: Use of English",
+                4: "Section 4: Error Identification",
+                5: "Section 5: Passage Reading",
+                6: "Section 6: Cloze Test"
+            };
+
+            let barsHtml = '';
+            Object.keys(sectionScores).forEach(secKey => {
+                const secScore = sectionScores[secKey];
+                const secTot = sectionTotals[secKey];
+                const secPct = ((secScore / secTot) * 100).toFixed(0);
+                barsHtml += `
+                    <div>
+                        <div class="flex justify-between text-xs font-bold text-slate-800 mb-1">
+                            <span>${secNames[secKey]}</span>
+                            <span>${secScore}/${secTot} (${secPct}%)</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                            <div class="bg-blue-900 h-2.5 rounded-full" style="width: ${secPct}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('section-bars-container').innerHTML = barsHtml;
+
+            // Generate Strengths and Weaknesses Lists
+            let strengths = [];
+            let weaknesses = [];
+
+            Object.keys(topicPerformance).forEach(topic => {
+                const perf = topicPerformance[topic];
+                const pct = perf.correct / perf.total;
+                if (pct >= 0.8) {
+                    strengths.push(`${topic} (Mastery: ${perf.correct}/${perf.total})`);
+                } else if (pct < 0.5) {
+                    weaknesses.push(`${topic} (Accuracy: ${perf.correct}/${perf.total})`);
+                }
+            });
+
+            if (strengths.length === 0) strengths.push("Basic sentence recognition across elementary structures.");
+            if (weaknesses.length === 0) weaknesses.push("None identified! Excellent mastery across all syllabus topics.");
+
+            document.getElementById('strengths-list').innerHTML = strengths.map(s => `<li>${s}</li>`).join('');
+            document.getElementById('weakness-list').innerHTML = weaknesses.map(w => `<li>${w}</li>`).join('');
+
+            // Open Modal
+            document.getElementById('results-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('results-modal').classList.add('hidden');
+        }
+
+        // WORD DOCUMENT EXPORT FUNCTION (.DOC)
+        function downloadWordDoc() {
+            const name = document.getElementById('student-name').value || 'Candidate';
+            const idNum = document.getElementById('student-id').value || 'Unassigned';
+            const school = document.getElementById('student-school').value || 'Provincial School';
+            
+            let score = 0;
+            let itemRows = '';
+
+            questionsData.forEach(q => {
+                const userAns = studentAnswers[q.id] || 'None';
+                const isCorrect = userAns === q.answer;
+                if (isCorrect) score++;
+
+                itemRows += `
+                    <tr>
+                        <td style="border: 1px solid #ccc; padding: 6px; text-align: center;">${q.id}</td>
+                        <td style="border: 1px solid #ccc; padding: 6px;">Sec ${q.section}: ${q.construct}</td>
+                        <td style="border: 1px solid #ccc; padding: 6px;">${q.topic}</td>
+                        <td style="border: 1px solid #ccc; padding: 6px; text-align: center;">${userAns}</td>
+                        <td style="border: 1px solid #ccc; padding: 6px; text-align: center;">${q.answer}</td>
+                        <td style="border: 1px solid #ccc; padding: 6px; font-weight: bold; color: ${isCorrect ? 'green' : 'red'}; text-align: center;">
+                            ${isCorrect ? 'PASS' : 'REMEDIATE'}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            const pct = ((score / 50) * 100).toFixed(1);
+
+            const docHTML = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head>
+                    <meta charset='utf-8'>
+                    <title>Grade 8 English 3 Diagnostic Report</title>
+                    <style>
+                        body { font-family: 'Times New Roman', serif; line-height: 1.5; color: #111; }
+                        h1, h2, h3 { color: #1a2b4c; }
+                        .header-box { border: 2px solid #1a2b4c; padding: 15px; background: #f8f9fa; margin-bottom: 20px; }
+                        table { border-collapse: collapse; width: 100%; margin-top: 15px; font-size: 11pt; }
+                        th { background-color: #1a2b4c; color: white; border: 1px solid #1a2b4c; padding: 8px; }
+                        td { border: 1px solid #ccc; padding: 6px; }
+                        .summary-card { background: #eef2f7; border-left: 4px solid #1a2b4c; padding: 10px; margin: 10px 0; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header-box">
+                        <h1 style="text-align: center; margin: 0; uppercase">PROVINCIAL ENGLISH SELECTION EXAMINATION</h1>
+                        <h3 style="text-align: center; margin: 5px 0 0 0; font-style: italic;">Official Candidate Diagnostic Assessment Report</h3>
+                    </div>
+
+                    <div class="summary-card">
+                        <p><strong>Candidate Name:</strong> ${name}</p>
+                        <p><strong>Student ID:</strong> ${idNum}</p>
+                        <p><strong>School:</strong> ${school}</p>
+                        <p><strong>Course:</strong> Grade 8 English 3 (E22101)</p>
+                        <p><strong>Total Marks Obtained:</strong> <strong style="font-size: 14pt; color: #1a2b4c;">${score} / 50 (${pct}%)</strong></p>
+                    </div>
+
+                    <h2>1. Diagnostic Summary & Executive Recommendation</h2>
+                    <p>This candidate was assessed against the Grade 8 Provincial Curriculum Standards across 6 key linguistic constructs: Pragmatic Communication, Syllabus Grammar, Use of English, Metalinguistic Diagnosis, Reading Comprehension, and Cloze Integration.</p>
+                    
+                    <h2>2. Question Item-by-Item Diagnostic Breakdown</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Q#</th>
+                                <th>Section & Construct</th>
+                                <th>Specific Syllabus Skill / Topic</th>
+                                <th>Student</th>
+                                <th>Key</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${itemRows}
+                        </tbody>
+                    </table>
+
+                    <br>
+                    <p style="text-align: center; font-size: 9pt; color: #666;">Generated automatically by the Provincial Selection Examination Diagnostics Suite © 2026</p>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\ufeff', docHTML], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Grade8_English3_Diagnostic_Report_${name.replace(/\s+/g, '_')}.doc`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+    </script>
+</body>
+</html>
